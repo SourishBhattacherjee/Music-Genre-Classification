@@ -1,0 +1,38 @@
+Algorithm : Fair Quantum Key Scheduler (FQKS)
+Input: Request Queue R, Network Graph G, Priority Weights W
+Output: Allocation Plan A for current time slot
+
+1: // Calculate Fairness Score for each request
+2: for each request r_i in R do
+3:   waiting_factor = log(1 + r_i.waiting_time)
+4:   historical_usage = 1 + r_i.historical_allocation
+5:   r_i.fairness_score = (W[r_i.priority] * waiting_factor) / historical_usage
+6: end for
+
+7: // Sort requests by fairness score
+8: sorted_requests = sort(R, by='fairness_score', order='descending')
+
+9: // Greedy Allocation
+10: for each request r_i in sorted_requests do
+11:   feasible_paths = find_paths(G, r_i.source, r_i.destination)
+12:   if feasible_paths exists then
+13:     path = select_path_with_max_available_kgr(feasible_paths)
+14:     if path.min_available_kgr >= r_i.demand then
+15:       allocate_full_request(r_i, path)
+16:     else if path.min_available_kgr >= K_MIN then
+17:       allocate_partial_request(r_i, path)
+18:     else
+19:       r_i.waiting_time += 1 // Defer request
+20:     end if
+21:   end if
+22:   update_network_state(G)
+23: end for
+
+24: Return allocation results A
+
+
+Key Algorithm Features:
+• Dynamic Prioritization: Combines priority, waiting time, and historical usage
+• Flexible Allocation: Supports both full and partial key allocation
+• Starvation Prevention: Waiting time factor ensures no user is indefinitely delayed
+• Efficient Computation: Greedy approach suitable for real-time operation
